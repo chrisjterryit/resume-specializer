@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Specializer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field technician's work order — plain, exact, no hype.
+   IDEA: an inspection sheet: the job description goes in, every line is checked against the evidence on file.
+   PICTURE: the live match gauge and the three bins (direct / related / gap).
+   COLOUR and TYPE: Chris's approved site system — navy, safety orange accent, Barlow Semi Condensed + Source Sans 3.
+   LAYOUT: one column on phones; on wide screens, input left, report right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#0E1626);--alt:light-dark(#EEF2F6,#16223A);--ink:light-dark(#1F2933,#E6EBF2);
+--muted:light-dark(#4A5563,#A9B4C4);--navy:#14213D;--line:light-dark(#D3DAE3,#2A3A57);
+--orange:#FF7900;--otext:light-dark(#B24A00,#FFA45C);--link:light-dark(#0B5CAD,#7DB7FF);
+--ok:light-dark(#1E6B3A,#7FD49A);--okbg:light-dark(#E6F4EA,#163322);
+--rel:light-dark(#7A4B00,#F2C46B);--relbg:light-dark(#FFF3E0,#3A2A10);
+--gap:light-dark(#8A1C1C,#FF9B9B);--gapbg:light-dark(#FDECEC,#3A1616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",system-ui,sans-serif;line-height:1.1;margin:0}
+header{background:var(--navy);color:#fff;padding:18px max(5vw,16px) 0;border-bottom:4px solid var(--orange)}
+header h1{font-size:clamp(28px,5vw,40px)}
+header p{margin:4px 0 12px;color:#C9D3E3;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#C9D3E3;border:0;border-bottom:3px solid transparent;padding:12px 14px;font:600 16px "Barlow Semi Condensed",sans-serif;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{color:#fff;border-color:#fff}
+nav button:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+main{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:auto}
+.view{display:none}.view.on{display:block}
+.rule{background:var(--alt);border-left:4px solid var(--orange);padding:10px 14px;margin:0 0 18px;font-size:15px}
+label{display:block;font-weight:600;margin:0 0 6px}
+textarea,input{width:100%;font:16px/1.5 inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+textarea{min-height:220px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:44px;padding:10px 18px;border-radius:6px;border:1px solid var(--line);background:var(--alt);color:var(--ink);font:600 16px "Source Sans 3",sans-serif;cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.gauge{display:flex;align-items:center;gap:18px;padding:16px;border:1px solid var(--line);border-radius:8px;margin-bottom:16px}
+.gauge b{font:700 clamp(44px,8vw,64px)/1 "Barlow Semi Condensed",sans-serif}
+.meter{flex:1;height:14px;background:var(--alt);border-radius:7px;overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.legend{font-size:14px;color:var(--muted);margin-top:6px}
+.warn{padding:10px 14px;border-radius:6px;margin:0 0 14px;font-weight:600}
+.warn.bad{background:var(--gapbg);color:var(--gap)}.warn.good{background:var(--okbg);color:var(--ok)}
+.bin{margin:18px 0}.bin h3{font-size:22px;margin-bottom:4px}
+.bin p.sub{margin:0 0 10px;color:var(--muted);font-size:15px}
+.item{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.tag{display:inline-block;font-weight:600;font-size:14px;padding:2px 8px;border-radius:4px;margin-right:6px}
+.direct .tag{background:var(--okbg);color:var(--ok)}.related .tag{background:var(--relbg);color:var(--rel)}.gapi .tag{background:var(--gapbg);color:var(--gap)}
+.item ul{margin:6px 0 0;padding-left:20px;font-size:15px}.item .note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.empty{color:var(--muted);padding:24px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.sheet{background:#fff;color:#1F2933;border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,44px);max-width:816px;font-size:15px;line-height:1.45}
+.sheet h2{font-size:28px;color:#14213D}.sheet .hl{font-weight:600;color:#14213D;margin:2px 0}
+.sheet .ct{font-size:14px;color:#4A5563}
+.sheet h4{font:700 15px "Barlow Semi Condensed",sans-serif;letter-spacing:.02em;color:#14213D;border-bottom:1px solid #C5CDD8;margin:16px 0 6px;padding-bottom:2px}
+.sheet ul{margin:4px 0;padding-left:20px}.sheet .job{margin-top:8px}.sheet .jt{font-weight:600}.sheet .jm{font-size:14px;color:#4A5563}
+.hit{background:#FFF1E3}
+.pend{border:2px dashed var(--orange);padding:10px 12px;border-radius:6px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;white-space:nowrap}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Resume Specializer</h1>
+  <p>Paste a job description. Get back only your own approved lines, sorted for that job.</p>
+  <nav role="tablist">
+    <button role="tab" data-v="job" aria-selected="true">1 · Job</button>
+    <button role="tab" data-v="report" aria-selected="false">2 · Match report</button>
+    <button role="tab" data-v="resume" aria-selected="false">3 · Tailored resume</button>
+    <button role="tab" data-v="log" aria-selected="false">4 · Log</button>
+  </nav>
+</header>
+<main>
+  <section class="view on" id="v-job">
+    <p class="rule"><b>Rule:</b> this tool never writes new claims. Everything on the resume is copied word for word from your approved resume (Nov 2026). It only re-orders lines and shows what matches.</p>
+    <div class="grid">
+      <div>
+        <label for="jd">Job description</label>
+        <textarea id="jd" placeholder="Paste the full job posting here"></textarea>
+        <div class="row">
+          <button class="btn pri" id="run">Check against my evidence</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+      </div>
+      <div>
+        <label for="co">Company</label><input id="co" autocomplete="off">
+        <label for="ro" style="margin-top:12px">Role title</label><input id="ro" autocomplete="off">
+        <label for="li" style="margin-top:12px">Posting link (optional)</label><input id="li" autocomplete="off">
+        <p class="legend">Company and role are only used for your log on tab 4.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-report"><div id="report"><p class="empty">Paste a job description on tab 1 and press <b>Check</b>.</p></div></section>
+
+  <section class="view" id="v-resume">
+    <div class="pend">
+      <label for="aat">All Automotive TX title (pending your pick, not "Repair Technician")</label>
+      <input id="aat">
+      <p class="legend">Self-employed, Mar 2018 – Jan 2023. Change it to the true title you choose; it's saved on this device.</p>
+    </div>
+    <div class="row" style="margin:0 0 14px">
+      <button class="btn pri" id="copy">Copy resume text</button>
+      <button class="btn" id="save">Save this version to the log</button>
+    </div>
+    <p class="legend" style="margin:-6px 0 14px">Highlighted lines matched this job. Paste the copied text into a Google Doc to export a PDF.</p>
+    <div id="sheet" class="sheet"></div>
+  </section>
+
+  <section class="view" id="v-log">
+    <p class="rule">Every resume you send is tracked here. This log lives in this browser only; use <b>Copy log</b> to keep a record in Drive (05_TARGETS).</p>
+    <div class="row" style="margin:0 0 14px"><button class="btn" id="copylog">Copy log (CSV)</button></div>
+    <div id="log"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* ===== FACT BANK: copied verbatim from "Christopher Terry – Resume" (approved, Nov 2026) ===== */
+const F={
+ contact:"Grapevine, TX (DFW) · chrisjterry.it@gmail.com · linkedin.com/in/chris-terry-safetytr · chrisjterryit.github.io",
+ headline:"Technical Troubleshooter & Safety Trainer | Systems Diagnostics, Root Cause Analysis & Procedures People Actually Follow",
+ summary:"Technical troubleshooter and safety trainer who finds the real cause behind problems that keep coming back, then turns it into procedures people can follow. Thirteen years as a safety manager training 400+ workers in OSHA and electrical safety, followed by eight years diagnosing automotive and industrial equipment. Completed the Specialisterne USA Academy (IT & AI Fundamentals) in 2026.",
+ skills:[
+  {id:"sk-diag",name:"Diagnostics",text:"root cause analysis; mechanical, electrical and hydraulic diagnostics; cooling system and flow troubleshooting"},
+  {id:"sk-safe",name:"Safety",text:"OSHA outreach training; lockout/tagout; NFPA 70E electrical safety; hazard analysis (JHA/JSSP); incident investigation"},
+  {id:"sk-doc",name:"Documentation and training",text:"SOPs, runbooks and technical documentation; adult training (400+ trained)"},
+  {id:"sk-it",name:"IT and AI",text:"IT support and troubleshooting fundamentals; AI tools for research and documentation"}],
+ jobs:[
+  {id:"col",title:"Service Technician",co:"Car-O-Liner Southwest",meta:"DFW, TX · Jan 2023 – Sep 2026",b:[
+   {id:"c1",t:"Diagnosed and repaired industrial collision-repair equipment, including hydraulic, electrical and cooling systems, at customer sites."},
+   {id:"c2",t:"Traced recurring field failures to their root causes and trained customer technicians to prevent them."}]},
+  {id:"aa",title:null,co:"All Automotive TX",meta:"Midlothian, TX · Mar 2018 – Jan 2023",b:[
+   {id:"a1",t:"Performed multi-point safety, mechanical and electrical inspections using structured checklists."},
+   {id:"a2",t:"Turned OEM technical data (Identifix, ALLDATA) into step-by-step service plans."}]},
+  {id:"fsg",title:"Safety Manager",co:"Facility Solutions Group",meta:"Dallas, TX · May 2003 – Dec 2016",b:[
+   {id:"f1",t:"Delivered OSHA 10- and 30-Hour Outreach training to 400+ personnel as an OSHA 500 authorized trainer."},
+   {id:"f2",t:"Built and ran company OSHA, EPA and NFPA 70E electrical safety compliance programs."},
+   {id:"f3",t:"Wrote lockout/tagout procedures, job-specific safety plans (JSSP/JHA) and onboarding curricula."},
+   {id:"f4",t:"Led post-incident root-cause investigations and on-site safety audits."}]}],
+ projects:[
+  {id:"p1",t:"Fix the System, Not the Part (field diagnostics): Traced repeat summer overheating on water-cooled welders to system resistance (hose twist, pump-to-torch height, trapped air, worn coolant) rather than pump failure, by isolating loop sections and measuring flow; trained shop technicians to prevent it."},
+  {id:"p2",t:"Bottom-Up Path Through the Portfolio Course (training design): Wrote an opt-in framework for the Specialisterne USA Academy portfolio project, with a manual fallback, case-study quality gates and a weekly check-in."}],
+ creds:[
+  {id:"cr1",t:"Specialisterne USA Academy: IT & AI Fundamentals (Sep – Nov 2026)"},
+  {id:"cr2",t:"OSHA 500 Authorized Trainer, Facility Solutions Group (2003 – 2016)"},
+  {id:"cr3",t:"NFPA 70E Electrical Safety"},
+  {id:"cr4",t:"Coursework: Automotive Refinishing, Tarrant County College (2017 – 2019); General Studies, University of Texas at Arlington (2016 – 2017)"}],
+ certs:[
+  {id:"ce1",t:"IBM SkillsBuild: Information Technology Fundamentals (Nov 2026)"},
+  {id:"ce2",t:"IBM SkillsBuild: AI Fundamentals: Foundations for Understanding AI (Nov 2026)"}]
+};
+const lineText=id=>{for(const s of F.skills)if(s.id===id)return s.name+": "+s.text;for(const j of F.jobs)for(const b of j.b)if(b.id===id)return b.t;for(const x of [...F.projects,...F.creds,...F.certs])if(x.id===id)return x.t;return id};
+
+/* ===== CONCEPT MAP: what a posting asks for → your evidence (direct), a related skill (related), or nothing (gap) ===== */
+const C=[
+ {k:"Troubleshooting & diagnostics",p:/troubleshoot|diagnos|fault[- ]find|problem[- ]solv/,s:"direct",e:["c1","c2","sk-diag","p1"]},
+ {k:"Root cause analysis",p:/root[- ]cause|\brca\b/,s:"direct",e:["c2","f4","sk-diag","p1"]},
+ {k:"Equipment repair / field service",p:/repair|field service|service technician|on[- ]site service/,s:"direct",e:["c1","c2"]},
+ {k:"Preventive maintenance",p:/preventive|preventative|\bpm\b|maintenance/,s:"related",e:["c2","a1"],n:"You prevented repeat failures and ran inspections; you don't have a scheduled-PM program on file. Say 'prevention', not 'PM program'."},
+ {k:"Electrical / NFPA 70E",p:/electrical|nfpa|70e|arc flash|electric/,s:"direct",e:["c1","a1","f2","sk-safe","cr3"]},
+ {k:"Hydraulic & mechanical systems",p:/hydraulic|mechanical/,s:"direct",e:["c1","a1","sk-diag"]},
+ {k:"Cooling systems & flow",p:/cooling|coolant|liquid[- ]cool|flow rate/,s:"direct",e:["c1","p1","sk-diag"]},
+ {k:"HVAC / chillers",p:/hvac|chiller|air[- ]handler|refrigerat/,s:"related",e:["p1","sk-diag"],n:"Your cooling evidence is equipment cooling loops, not building HVAC. Present it as related, not as HVAC experience."},
+ {k:"Workplace safety / OSHA",p:/osha|safety|\behs\b|\bhse\b|hazard|\bppe\b/,s:"direct",e:["f1","f2","f3","sk-safe","cr2"]},
+ {k:"Lockout/tagout",p:/lockout|tagout|\bloto\b/,s:"direct",e:["f3","sk-safe"]},
+ {k:"Compliance & audits",p:/complian|audit|regulat|\bepa\b/,s:"direct",e:["f2","f4"]},
+ {k:"Incident investigation",p:/incident|investigat/,s:"direct",e:["f4","sk-safe"]},
+ {k:"Training & onboarding",p:/train|onboard|instruct|curricul|teach|coach|mentor/,s:"direct",e:["f1","f3","c2","sk-doc"]},
+ {k:"Documentation, SOPs, runbooks",p:/document|\bsops?\b|runbook|procedure|knowledge base|technical writ/,s:"direct",e:["f3","a2","sk-doc"]},
+ {k:"Inspections, checklists & quality",p:/inspect|checklist|quality|\bqa\b|\bqc\b|verif/,s:"direct",e:["a1","p2"]},
+ {k:"Technical manuals & OEM data",p:/schematic|manual|\boem\b|technical data/,s:"direct",e:["a2"]},
+ {k:"IT support / help desk",p:/help ?desk|service desk|desktop support|it support|technical support|tier ?[12]|end[- ]users?/,s:"related",e:["sk-it","cr1","ce1"],n:"This is training-level (Specialisterne, IBM SkillsBuild), not paid IT job experience. Say 'trained in', not 'experienced in'."},
+ {k:"Customer-facing work",p:/customer|client/,s:"related",e:["c1","c2"],n:"You worked at customer sites and trained customer technicians. That's customer-facing field work, not a customer-service desk role."},
+ {k:"AI tools",p:/\bai\b|artificial intelligence|machine learning|\bllms?\b|prompt/,s:"related",e:["sk-it","ce2"],n:"Course-level AI fundamentals plus your own use of AI tools for research and documentation."},
+ {k:"Process improvement",p:/process improvement|continuous improvement|optimi[sz]/,s:"related",e:["p1","p2","f2"],n:"Shown by your case studies, not by a formal Lean or Six Sigma role."},
+ /* gaps: things postings often ask for that you have no evidence for */
+ {k:"Lean / Six Sigma",p:/six sigma|\blean\b/,s:"gap"},
+ {k:"Project management / PMP",p:/project manage|\bpmp\b/,s:"gap"},
+ {k:"Ticketing systems (ServiceNow, Jira, Zendesk)",p:/servicenow|jira|zendesk|ticket/,s:"gap"},
+ {k:"Active Directory / Microsoft 365 admin",p:/active directory|\bad\b|office 365|microsoft 365|\bm365\b|azure/,s:"gap"},
+ {k:"Networking (TCP/IP, DNS, DHCP)",p:/network|tcp\/?ip|\bdns\b|\bdhcp\b|\bvpn\b/,s:"gap",n:"Only claim this if your IBM course covered it and you can explain it in an interview."},
+ {k:"Operating systems (Windows/Linux/macOS) support",p:/windows|linux|macos/,s:"gap",n:"Personal use doesn't count as support experience."},
+ {k:"IT certifications (A+, Network+, Security+, ITIL)",p:/comptia|\ba\+|network\+|security\+|\bitil\b/,s:"gap"},
+ {k:"Programming / SQL",p:/\bsql\b|python|javascript|scripting|powershell/,s:"gap"},
+ {k:"Spreadsheets / Excel",p:/excel|spreadsheet/,s:"gap"},
+ {k:"CMMS / BMS / SCADA / PLC",p:/\bcmms\b|\bbms\b|scada|\bplcs?\b/,s:"gap"},
+ {k:"Pneumatic systems",p:/pneumatic/,s:"gap"},
+ {k:"Degree required",p:/bachelor|degree|\bb\.?s\.?\b/,s:"gap",n:"You have college coursework (TCC, UTA), not a degree. Never list a degree."},
+ {k:"Bilingual / Spanish",p:/bilingual|spanish/,s:"gap"},
+ {k:"CDL / forklift",p:/\bcdl\b|forklift/,s:"gap"},
+ {k:"Sales / quotas",p:/\bsales\b|quota/,s:"gap"}
+];
+const NOTREMOTE=/on[- ]?site|in[- ]office|in[- ]person|hybrid|relocat|must live|commut|travel up to|\d+\s?% travel/;
+const REMOTE=/\bremote\b|work from home|\bwfh\b|telecommut/;
+
+/* ===== state (this browser only) ===== */
+const K="rs-chris-v2";
+let S={jd:"",co:"",ro:"",li:"",aat:"Independent Automotive Technician (self-employed)",log:[]};
+try{const r=localStorage.getItem(K);if(r)S={...S,...JSON.parse(r)}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)};
+
+let R=null;
+function analyze(jd){
+ const s=jd.toLowerCase();if(!s.trim())return null;
+ const hits=C.filter(c=>c.p.test(s));
+ const d=hits.filter(c=>c.s==="direct"),r=hits.filter(c=>c.s==="related"),g=hits.filter(c=>c.s==="gap");
+ const total=hits.length;const pct=total?Math.round((d.length+0.5*r.length)/total*100):0;
+ const score={};for(const c of [...d,...r])for(const id of c.e)score[id]=(score[id]||0)+(c.s==="direct"?2:1);
+ return{d,r,g,total,pct,score,remote:REMOTE.test(s),notRemote:NOTREMOTE.test(s)};
+}
+
+function renderReport(){
+ const el=$("report");
+ if(!R){el.innerHTML='<p class="empty">Paste a job description on tab 1 and press <b>Check</b>.</p>';return}
+ if(!R.total){el.innerHTML='<p class="empty">No skills this tool tracks were found in that posting. Check that the full posting was pasted.</p>';return}
+ const w=n=>R.total?(n/R.total*100):0;
+ const rem=R.notRemote?'<p class="warn bad">This posting mentions on-site, hybrid, travel or relocation. You need remote roles, so read it closely before you apply.</p>':(R.remote?'<p class="warn good">The posting says remote.</p>':'<p class="warn bad">The posting doesn\'t say remote. Confirm before you apply.</p>');
+ const item=(c,cls,tag)=>`<div class="item ${cls}"><span class="tag">${tag}</span><b>${esc(c.k)}</b>${c.e?'<ul>'+c.e.map(id=>'<li>'+esc(lineText(id))+'</li>').join('')+'</ul>':''}${c.n?'<p class="note">'+esc(c.n)+'</p>':''}</div>`;
+ el.innerHTML=`${rem}
+ <div class="gauge"><b>${R.pct}%</b><div style="flex:1"><div class="meter"><i style="width:${w(R.d.length)}%;background:var(--ok)"></i><i style="width:${w(R.r.length)}%;background:var(--orange)"></i><i style="width:${w(R.g.length)}%;background:var(--gap)"></i></div>
+ <p class="legend">${R.d.length} direct · ${R.r.length} related · ${R.g.length} gap, out of ${R.total} things this posting asks for. Related counts as half.</p></div></div>
+ <div class="bin"><h3>Direct: you have proof</h3><p class="sub">Your approved lines that already say this.</p>${R.d.map(c=>item(c,"direct","Direct")).join('')||'<p class="legend">None.</p>'}</div>
+ <div class="bin"><h3>Related: an accurate transfer</h3><p class="sub">Real experience that applies, with how to say it honestly.</p>${R.r.map(c=>item(c,"related","Related")).join('')||'<p class="legend">None.</p>'}</div>
+ <div class="bin"><h3>Gap: don't claim it</h3><p class="sub">The posting asks for it and you have nothing on file. Leave it off, or learn it first.</p>${R.g.map(c=>item(c,"gapi","Gap")).join('')||'<p class="legend">None.</p>'}</div>`;
+}
+
+const ord=(arr,key)=>arr.map((x,i)=>({x,i,v:(R&&R.score[x[key]])||0})).sort((a,b)=>b.v-a.v||a.i-b.i).map(o=>o.x);
+const hot=id=>R&&R.score[id]?' class="hit"':'';
+function renderResume(){
+ const jobs=F.jobs.map(j=>({...j,title:j.title||S.aat,b:ord(j.b,"id")}));
+ $("sheet").innerHTML=`<h2>Christopher Terry</h2><p class="ct">${esc(F.contact)}</p><p class="hl">${esc(F.headline)}</p>
+ <h4>Professional Summary</h4><p>${esc(F.summary)}</p>
+ <h4>Core Skills</h4><ul>${ord(F.skills,"id").map(s=>`<li${hot(s.id)}><b>${esc(s.name)}:</b> ${esc(s.text)}</li>`).join('')}</ul>
+ <h4>Experience</h4>${jobs.map(j=>`<div class="job"><div class="jt">${esc(j.title)}, ${esc(j.co)}</div><div class="jm">${esc(j.meta)}</div><ul>${j.b.map(b=>`<li${hot(b.id)}>${esc(b.t)}</li>`).join('')}</ul></div>`).join('')}
+ <h4>Selected Projects</h4><ul>${ord(F.projects,"id").map(p=>`<li${hot(p.id)}>${esc(p.t)}</li>`).join('')}</ul>
+ <p class="ct">Full case studies: chrisjterryit.github.io</p>
+ <h4>Training and Credentials</h4><ul>${F.creds.map(c=>`<li${hot(c.id)}>${esc(c.t)}</li>`).join('')}</ul>
+ <h4>Certifications</h4><ul>${F.certs.map(c=>`<li${hot(c.id)}>${esc(c.t)}</li>`).join('')}</ul>`;
+}
+function plain(){
+ const L=["CHRISTOPHER TERRY",F.contact,F.headline,"","PROFESSIONAL SUMMARY",F.summary,"","CORE SKILLS"];
+ ord(F.skills,"id").forEach(s=>L.push("- "+s.name+": "+s.text));L.push("","EXPERIENCE");
+ F.jobs.forEach(j=>{L.push((j.title||S.aat)+", "+j.co,j.meta);ord(j.b,"id").forEach(b=>L.push("- "+b.t));L.push("")});
+ L.push("SELECTED PROJECTS");ord(F.projects,"id").forEach(p=>L.push("- "+p.t));L.push("Full case studies: chrisjterryit.github.io","","TRAINING AND CREDENTIALS");
+ F.creds.forEach(c=>L.push("- "+c.t));L.push("","CERTIFICATIONS");F.certs.forEach(c=>L.push("- "+c.t));return L.join("\n");
+}
+function renderLog(){
+ const el=$("log");
+ if(!S.log.length){el.innerHTML='<p class="empty">No versions saved yet. Tailor a resume on tab 3, then press <b>Save this version</b>.</p>';return}
+ el.innerHTML=`<table class="stack"><thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Match</th><th>Gaps</th><th></th></tr></thead><tbody>${S.log.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.co)}</td><td>${esc(x.ro)}${x.li?'<br><a href="'+esc(x.li)+'" style="color:var(--link)">posting</a>':''}</td><td class="n">${esc(x.pct)}%</td><td>${esc(x.gaps)}</td><td><button class="btn" data-del="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast("Copy was blocked. Select the text and copy it by hand.")}}
+
+function show(v){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v))}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+["jd","co","ro","li","aat"].forEach(id=>{$(id).value=S[id]||"";$(id).addEventListener("input",e=>{S[id]=e.target.value;save();if(id==="aat")renderResume()})});
+$("run").addEventListener("click",()=>{R=analyze(S.jd);renderReport();renderResume();show("report")});
+$("clear").addEventListener("click",()=>{S.jd="";$("jd").value="";R=null;save();renderReport();renderResume()});
+$("copy").addEventListener("click",()=>copy(plain(),"Resume text copied"));
+$("save").addEventListener("click",()=>{if(!R){toast("Run a job check first");return}S.log.unshift({date:new Date().toISOString().slice(0,10),co:S.co||"(no company)",ro:S.ro||"(no role)",li:S.li,pct:R.pct,gaps:R.g.map(c=>c.k).join("; ")||"none"});save();renderLog();toast("Saved to log");show("log")});
+$("log").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.log.splice(+b.dataset.del,1);save();renderLog()});
+$("copylog").addEventListener("click",()=>{const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';copy(["date,company,role,link,match,gaps",...S.log.map(x=>[x.date,x.co,x.ro,x.li,x.pct+"%",x.gaps].map(q).join(","))].join("\n"),"Log copied as CSV")});
+
+if(S.jd.trim())R=analyze(S.jd);
+renderReport();renderResume();renderLog();
+}
+</script>
+</body>
+</html>
