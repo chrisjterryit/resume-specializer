@@ -26,6 +26,6 @@ The log lives in one browser only. Use **Export backup (JSON)** often and keep t
 
 - Lines are copied word for word from the approved resume (Nov 2026).
 - No Car-O-Liner metrics or product details.
-- The All Automotive TX title is chosen by Chris (self-employed, 2018–2023), never "Repair Technician."
+- All Automotive TX title: Independent Automotive Technician (Self-Employed), never "Repair Technician."
 - Facility Solutions Group title: Safety Manager only.
 - Never list a degree. College coursework only.

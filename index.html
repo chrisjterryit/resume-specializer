@@ -107,11 +107,6 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 
   <section class="view" id="v-resume">
     <div class="pend">
-      <label for="aat">All Automotive TX title (pending your pick, not "Repair Technician")</label>
-      <input id="aat">
-      <p class="legend">Self-employed, Mar 2018 – Jan 2023. Change it to the true title you choose; it's saved on this device.</p>
-    </div>
-    <div class="pend">
       <label for="hl">Headline for this job (optional, your own words)</label>
       <input id="hl" autocomplete="off" placeholder="Leave blank to use your approved headline">
       <p class="legend">The only line you can change per job. Keep it true to your approved resume. It's saved with this version in the log.</p>
@@ -152,7 +147,7 @@ const F={
   {id:"col",title:"Service Technician",co:"Car-O-Liner Southwest",meta:"DFW, TX · Jan 2023 – Sep 2026",b:[
    {id:"c1",t:"Diagnosed and repaired industrial collision-repair equipment, including hydraulic, electrical and cooling systems, at customer sites."},
    {id:"c2",t:"Traced recurring field failures to their root causes and trained customer technicians to prevent them."}]},
-  {id:"aa",title:null,co:"All Automotive TX",meta:"Midlothian, TX · Mar 2018 – Jan 2023",b:[
+  {id:"aa",title:"Independent Automotive Technician (Self-Employed)",co:"All Automotive TX",meta:"Midlothian, TX · Mar 2018 – Jan 2023",b:[
    {id:"a1",t:"Performed multi-point safety, mechanical and electrical inspections using structured checklists."},
    {id:"a2",t:"Turned OEM technical data (Identifix, ALLDATA) into step-by-step service plans."}]},
   {id:"fsg",title:"Safety Manager",co:"Facility Solutions Group",meta:"Dallas, TX · May 2003 – Dec 2016",b:[
@@ -286,7 +281,7 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 
 function show(v){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v))}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
-["jd","co","ro","li","aat","hl"].forEach(id=>{$(id).value=S[id]||"";$(id).addEventListener("input",e=>{S[id]=e.target.value;save();if(id==="aat"||id==="hl")renderResume()})});
+["jd","co","ro","li","hl"].forEach(id=>{$(id).value=S[id]||"";$(id).addEventListener("input",e=>{S[id]=e.target.value;save();if(id==="hl")renderResume()})});
 $("run").addEventListener("click",()=>{R=analyze(S.jd);renderReport();renderResume();show("report")});
 $("clear").addEventListener("click",()=>{S.jd="";$("jd").value="";R=null;save();renderReport();renderResume()});
 $("copy").addEventListener("click",()=>copy(plain(),"Resume text copied"));
