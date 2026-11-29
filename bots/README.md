@@ -28,6 +28,7 @@ One goal: a **remote** job, as soon as possible. Four bots, one loop.
 
 | File | Bot | Where it goes |
 |---|---|---|
+| `0-full-briefing.md` | All | Paste first into any bot that needs the whole picture |
 | `1-scout-grok.md` | SCOUT | Grok: a Project's instructions (or the start of a chat) |
 | `2-forge-claude.md` | FORGE | Claude: a Project's instructions |
 | `3-check-notebooklm.md` | CHECK | NotebookLM: Configure chat → Custom |
